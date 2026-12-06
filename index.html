@@ -13,11 +13,16 @@ body{margin:0;background:#f0f2f5;padding:12px}
 .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 h2{margin:0 0 12px;font-size:18px}
 label{font-size:12px;font-weight:700;display:block;margin-top:10px}
-input,textarea{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:4px;font-size:13px}
+input,textarea,select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:4px;font-size:13px}
 textarea{height:60px}
 .btn{border:0;padding:10px;border-radius:9px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
 .btn-blue{background:#0b5ed7;color:#fff}.btn-green{background:#198754;color:#fff}.btn-dark{background:#212529;color:#fff}.btn-orange{background:#fd7e14;color:#fff}
 .small{font-size:11px;color:#666;margin-top:6px;line-height:1.5}
+.hasil{font-size:12px;background:#e8f5e9;padding:10px;border-radius:8px;margin-top:6px;display:none;line-height:1.5}
+.hasil.err{background:#fdecea}
+.saran{border:1px solid #ddd;border-radius:8px;max-height:160px;overflow:auto;display:none;background:#fff}
+.saran div{padding:8px;cursor:pointer;border-bottom:1px solid #eee;font-size:12px}
+.saran div:hover{background:#eef}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
 th,td{border:1px solid #ddd;padding:6px;text-align:left}
 .paper{background:#fff;padding:38px 42px;min-height:800px;box-shadow:0 2px 10px rgba(0,0,0,.1);color:#000;font-family:'Times New Roman',serif;font-size:13.5px;line-height:1.45}
@@ -34,12 +39,11 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 <body>
 <div class="container">
 <div class="card no-print">
-<h2>📝 Surat Perintah Tugas - BKD Kalsel</h2>
-<label>📊 IMPORT EXCEL PEGAWAI</label>
+<h2>📝 SPT - BKD Kalsel</h2>
+<label>📊 1. IMPORT EXCEL NOMINATIF (Sekali aja)</label>
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
-<div class="small">Format: A=No | B=Nama | C=NIP | D=Pangkat/Gol | E=Jabatan. Baris 1 judul, data mulai baris 2.</div>
-<button class="btn btn-green" onclick="downloadTemplate()">⬇ Download Template Excel</button>
-<label>Nomor Surat (Input Manual)</label>
+<div class="small" id="infoMaster">Master: belum ada. Import file SEPTEMBER_2025...xlsx</div>
+<label>Nomor Surat</label>
 <input id="nomor" value="800.1.11.1 / D-Sekr.3-BKD/2026" oninput="render()">
 <label>Dasar</label>
 <textarea id="dasar" oninput="render()">Surat Sekretariat DPRD Provinsi Kalimantan Selatan Nomor : 500.16.9.3/ /SET tanggal 28 November 2026 perihal Permohonan Narasumber.</textarea>
@@ -50,11 +54,17 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 <label>Alamat</label><input id="alamat" value="Jl. Lambung Mangkurat No.18 Banjarmasin" oninput="render()">
 <label>Tanggal Surat (TTD)</label><input type="date" id="tglSurat" value="2026-12-01" oninput="render()">
 <label>Penandatangan</label><input id="penandatangan" value="NORYADI, S.E, M.Si" oninput="render()">
-<label>NIP Penandatangan</label><input id="nipTTD" value="197011011992031004" oninput="render()">
-<label>Pangkat Penandatangan</label><input id="pangkatTTD" value="Pembina Utama Muda / IV.c" oninput="render()">
-<label>Tambah Pegawai Manual</label>
-<input id="mNama" placeholder="Nama"><input id="mNip" placeholder="NIP"><input id="mPangkat" placeholder="Pangkat / Gol. Ruang"><input id="mJabatan" placeholder="Jabatan">
-<button class="btn btn-blue" onclick="tambahManual()">+ Tambah Pegawai</button>
+<label>NIP Penandatangan</label><input id="nipTTD" value="197301271998031002" oninput="render()">
+<label>Pangkat Penandatangan</label><input id="pangkatTTD" value="Pembina Tingkat I / IV.b" oninput="render()">
+
+<hr>
+<label>👤 2. TAMBAH PEGAWAI - KETIK NIP AJA</label>
+<input id="mNipCari" placeholder="Ketik NIP... misal 19700714" inputmode="numeric" oninput="cariNIP()" autocomplete="off">
+<div class="saran" id="saranNIP"></div>
+<div class="hasil" id="hasilCari"></div>
+<button class="btn btn-blue" onclick="tambahByNIP()">+ Tambah Pegawai Ini</button>
+<div class="small">Bisa ketik NIP lengkap, atau ketik Nama juga. Data Nama/Pangkat/Jabatan otomatis dari Excel.</div>
+
 <div class="small" id="infoPegawai"></div>
 <table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Aksi</th></tr></thead><tbody id="listPegawai"></tbody></table>
 <button class="btn btn-dark" onclick="window.print()">🖨 Cetak / PDF</button>
@@ -62,6 +72,7 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 <button class="btn btn-blue" onclick="document.getElementById('restoreFile').click()">📥 Restore</button>
 <input type="file" id="restoreFile" hidden accept=".json" onchange="restore(event)">
 <button class="btn" style="background:#dc3545;color:#fff" onclick="hapusSemua()">🗑 Hapus Semua</button>
+<button class="btn" style="background:#6c757d;color:#fff" onclick="hapusMaster()">🧹 Hapus Master Excel</button>
 </div>
 <div class="paper" id="surat">
 <div class="kop"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Coat_of_arms_of_South_Kalimantan.svg/120px-Coat_of_arms_of_South_Kalimantan.svg.png"><div class="kop-text"><div>PEMERINTAH PROVINSI KALIMANTAN SELATAN</div><b>BADAN KEPEGAWAIAN DAERAH</b><div>Jl. Jend. Sudirman No. 10 Telp. (0511) 3355666 Banjarmasin 70114</div></div></div>
@@ -82,22 +93,78 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 </div>
 </div>
 <script>
-let pegawai=JSON.parse(localStorage.getItem('spt_bkd')||'[]');
-function save(){localStorage.setItem('spt_bkd',JSON.stringify(pegawai));render();}
-function formatTgl(v){if(!v)return'';return new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});}
+let pegawai = JSON.parse(localStorage.getItem('spt_bkd')||'[]');
+let master = JSON.parse(localStorage.getItem('spt_master_bkd')||'[]');
+let terpilih = null;
+const PANGKAT = {'I/a':'Juru Muda','I/b':'Juru Muda Tingkat I','I/c':'Juru','I/d':'Juru Tingkat I','II/a':'Pengatur Muda','II/b':'Pengatur Muda Tingkat I','II/c':'Pengatur','II/d':'Pengatur Tingkat I','III/a':'Penata Muda','III/b':'Penata Muda Tingkat I','III/c':'Penata','III/d':'Penata Tingkat I','IV/a':'Pembina','IV/b':'Pembina Tingkat I','IV/c':'Pembina Utama Muda','IV/d':'Pembina Utama Madya','IV/e':'Pembina Utama'};
+function cleanJabatan(j){ if(!j) return ''; j=String(j).trim(); if(j.startsWith('-')) j=j.slice(1).trim(); return j; }
+function toPangkat(gol){ gol=String(gol||'').trim(); let key=gol.toLowerCase().replace('.','/').replace(' ',''); for(let k in PANGKAT){ if(k.toLowerCase()===key) return PANGKAT[k]+' / '+k.toUpperCase(); } return gol; }
+function save(){ localStorage.setItem('spt_bkd',JSON.stringify(pegawai)); localStorage.setItem('spt_master_bkd',JSON.stringify(master)); render(); }
+function formatTgl(v){ if(!v) return ''; return new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}); }
 function render(){
-pNomor.innerText=nomor.value;pDasar.innerText=dasar.value;pUntuk.innerText=untuk.value;pHari.innerText=hari.value;pTempat.innerText=tempat.value;pAlamat.innerText=alamat.value;pTgl.innerText=formatTgl(tglSurat.value);pNamaTTD.innerText=penandatangan.value;pNipTTD.innerText=nipTTD.value;pPangkatTTD.innerText=pangkatTTD.value;
-pTabel.innerHTML=pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}<br>NIP. ${p.nip}</td><td>${p.pangkat}</td><td>${p.jabatan}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center">- Belum ada pegawai -</td></tr>';
-listPegawai.innerHTML=pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.nip}</td><td><button onclick="hapus(${i})">🗑</button></td></tr>`).join('');
-infoPegawai.innerText=`Total: ${pegawai.length} pegawai.`;
+  pNomor.innerText=nomor.value; pDasar.innerText=dasar.value; pUntuk.innerText=untuk.value; pHari.innerText=hari.value; pTempat.innerText=tempat.value; pAlamat.innerText=alamat.value; pTgl.innerText=formatTgl(tglSurat.value); pNamaTTD.innerText=penandatangan.value; pNipTTD.innerText=nipTTD.value; pPangkatTTD.innerText=pangkatTTD.value;
+  pTabel.innerHTML = pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}<br>NIP. ${p.nip}</td><td>${p.pangkat}</td><td>${p.jabatan}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center">- Belum ada pegawai -</td></tr>';
+  listPegawai.innerHTML = pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.nip}</td><td><button onclick="hapus(${i})">🗑</button></td></tr>`).join('');
+  infoPegawai.innerText = `Total di surat: ${pegawai.length} pegawai.`;
+  infoMaster.innerText = master.length ? `Master: ${master.length} pegawai dari Excel. Siap dicari by NIP.` : 'Master: belum ada. Import file Excel nominatif dulu.';
 }
-function hapus(i){if(confirm('Hapus '+pegawai[i].nama+'?')){pegawai.splice(i,1);save();}}
-function hapusSemua(){if(confirm('Hapus semua? Backup dulu!')){pegawai=[];save();}}
-function tambahManual(){const n=mNama.value.trim();if(!n)return alert('Isi nama dulu');pegawai.push({nama:n,nip:mNip.value,jabatan:mJabatan.value,pangkat:mPangkat.value});['mNama','mNip','mPangkat','mJabatan'].forEach(id=>document.getElementById(id).value='');save();}
-excelFile.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const wb=XLSX.read(ev.target.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]};const rows=XLSX.utils.sheet_to_json(ws,{header:1});let baru=[];rows.forEach((row,idx)=>{if(idx===0)return;if(!row[1])return;baru.push({nama:String(row[1]||'').trim(),nip:String(row[2]||'').trim(),pangkat:String(row[3]||'').trim(),jabatan:String(row[4]||'').trim()});});if(!baru.length)return alert('Excel kosong / format salah');if(confirm(`Ketemu ${baru.length} pegawai. Ganti data lama? OK=Ganti, Cancel=Tambah.`)){pegawai=baru;}else{pegawai=pegawai.concat(baru);}save();alert('Berhasil import '+baru.length+' pegawai!');};r.readAsArrayBuffer(f);});
-function downloadTemplate(){const data=[["No","Nama","NIP","Pangkat / Gol. Ruang","Jabatan"],["1","NORYADI, S.E, M.Si","197011011992031004","Pembina Utama Muda / IV.c","Kepala Badan Kepegawaian Daerah"],["2","Contoh Nama","198001012010011001","Penata Tingkat I / III.d","Kepala Bidang Mutasi"]];const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Pegawai");XLSX.writeFile(wb,"Template-SPT-BKD.xlsx");}
-function backup(){const blob=new Blob([JSON.stringify({pegawai,form:{nomor:nomor.value,dasar:dasar.value,untuk:untuk.value,hari:hari.value,tempat:tempat.value,alamat:alamat.value}},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BACKUP-SPT-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
-function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);pegawai=d.pegawai||d;if(d.form){nomor.value=d.form.nomor;dasar.value=d.form.dasar;untuk.value=d.form.untuk;hari.value=d.form.hari;tempat.value=d.form.tempat;alamat.value=d.form.alamat;}save();alert('Restore berhasil!');}catch{alert('File salah');}};r.readAsText(f);}
+function hapus(i){ if(confirm('Hapus '+pegawai[i].nama+'?')){ pegawai.splice(i,1); save(); } }
+function hapusSemua(){ if(confirm('Hapus semua pegawai di surat?')){ pegawai=[]; save(); } }
+function hapusMaster(){ if(confirm('Hapus master Excel? Harus import ulang.')){ master=[]; save(); } }
+function cariNIP(){
+  const q = document.getElementById('mNipCari').value.trim().toLowerCase();
+  const box = document.getElementById('hasilCari'); const saran = document.getElementById('saranNIP');
+  terpilih=null; box.style.display='none'; saran.style.display='none'; saran.innerHTML='';
+  if(q.length < 3) return;
+  if(!master.length){ box.style.display='block'; box.className='hasil err'; box.innerHTML='❌ Master belum ada. Import Excel nominatif dulu di atas!'; return; }
+  let list = master.filter(p => String(p.nip).includes(q) || p.nama.toLowerCase().includes(q)).slice(0,8);
+  if(!list.length){ box.style.display='block'; box.className='hasil err'; box.innerHTML=`❌ NIP / Nama "${q}" gak ketemu di Excel.`; return; }
+  if(list.length===1 && String(list[0].nip)===q){ terpilih=list[0]; box.style.display='block'; box.className='hasil'; box.innerHTML=`✅ Ketemu!<br><b>${list[0].nama}</b><br>NIP. ${list[0].nip}<br>${list[0].pangkat}<br>${list[0].jabatan}`; return; }
+  saran.style.display='block';
+  saran.innerHTML = list.map(p=>`<div onclick="pilihSaran('${p.nip}')"><b>${p.nama}</b><br>NIP. ${p.nip} - ${p.pangkat}</div>`).join('');
+}
+function pilihSaran(nip){
+  const p = master.find(x=>String(x.nip)===String(nip)); if(!p) return;
+  document.getElementById('mNipCari').value = p.nip;
+  document.getElementById('saranNIP').style.display='none';
+  cariNIP();
+}
+function tambahByNIP(){
+  if(!terpilih){
+    const q=document.getElementById('mNipCari').value.trim();
+    const p=master.find(x=>String(x.nip)===q);
+    if(p) terpilih=p;
+  }
+  if(!terpilih) return alert('Ketik NIP dulu, pilih dari saran yang muncul ngab!');
+  if(pegawai.find(p=>String(p.nip)===String(terpilih.nip))) return alert('Pegawai ini udah ada di surat ngab!');
+  pegawai.push({...terpilih}); save();
+  document.getElementById('mNipCari').value=''; document.getElementById('hasilCari').style.display='none'; document.getElementById('saranNIP').style.display='none';
+  alert('Berhasil nambah '+terpilih.nama);
+}
+excelFile.addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+      let baru=[];
+      rows.forEach((row,idx)=>{
+        if(idx<2) return;
+        if(!row[1] || !row[2]) return;
+        let gol=String(row[3]||'').trim();
+        if(!gol) return;
+        baru.push({nama:String(row[1]).trim(), nip:String(row[2]).trim(), pangkat:toPangkat(gol), jabatan:cleanJabatan(row[5])});
+      });
+      if(!baru.length) return alert('Excel kosong / format beda. Pake file nominatif yang lu kirim tadi.');
+      if(confirm(`Ketemu ${baru.length} pegawai. Simpan jadi Master?`)){ master=baru; save(); alert('Berhasil! Master '+baru.length+' pegawai tersimpan. Sekarang tinggal ketik NIP aja.'); }
+    }catch(err){ alert('Gagal baca Excel: '+err.message); }
+  };
+  r.readAsArrayBuffer(f);
+});
+function backup(){ const blob=new Blob([JSON.stringify({pegawai,master,form:{nomor:nomor.value,dasar:dasar.value,untuk:untuk.value,hari:hari.value,tempat:tempat.value,alamat:alamat.value}},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='BACKUP-SPT-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
+function restore(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); pegawai=d.pegawai||[]; master=d.master||master; if(d.form){ nomor.value=d.form.nomor; dasar.value=d.form.dasar; untuk.value=d.form.untuk; hari.value=d.form.hari; tempat.value=d.form.tempat; alamat.value=d.form.alamat; } save(); alert('Restore berhasil!'); }catch{ alert('File salah'); } }; r.readAsText(f); }
 render();
 </script>
 </body>
