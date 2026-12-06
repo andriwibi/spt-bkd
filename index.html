@@ -1,22 +1,35 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TES BACA EXCEL</title><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body style="font-family:Arial;padding:20px">
-<h2>TES BACA EXCEL</h2>
-<input type="file" id="file" accept=".xlsx,.xls"><br><br>
-<div id="info" style="background:#eee;padding:15px;border-radius:10px">Belum ada file</div>
-<br><button onclick="alert('JS HIDUP!')">TES TOMBOL JS</button>
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURAT TUGAS - BKD KALSEL</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:12px}.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}h2{margin:0 0 10px}label{font-size:13px;font-weight:bold;display:block;margin:12px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}button{padding:11px 16px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}.btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff;width:100%}.btn-red{background:#ef4444;color:#fff}.row{display:flex;gap:8px}.row>*{flex:1}.peg{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:10px;background:#f8fafc}.sug{border:1px solid #2563eb;background:#fff;border-radius:8px;max-height:160px;overflow:auto}.sug div{padding:9px;cursor:pointer;border-bottom:1px solid #eee;font-size:13px}.sug div:hover{background:#eff6ff}#err{display:none;background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;font-size:13px;margin-bottom:12px;white-space:pre-wrap}@media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none}}</style></head>
+<body>
+<div id="err"></div>
+<div class="card no-print"><h2>📄 SURAT TUGAS - BKD PROV KALSEL</h2>
+<div id="dbInfo" style="background:#e0f2fe;padding:10px;border-radius:8px;font-size:13px">Belum ada Excel di-load. Upload file TES1.xlsx</div>
+<label>1. DATABASE PEGAWAI (Excel)</label><input type="file" id="fileExcel" accept=".xlsx,.xls">
+<label>2. PEGAWAI YANG DITUGASKAN</label><div id="listPeg"></div>
+<button class="btn-blue" style="margin-top:8px" onclick="tambahPeg()">+ Tambah Pegawai</button>
+<label>Nomor Surat</label><input id="noSurat" value="800.1.11.1/ /BKD">
+<label>Tanggal Surat</label><input type="date" id="tglSurat">
+<label>Dasar Surat</label><textarea id="dasar" rows="2">Peraturan Gubernur Kalimantan Tengah Nomor ...</textarea>
+<label>Untuk / Maksud</label><textarea id="untuk" rows="2">Mengikuti kegiatan ...</textarea>
+<label>Tanggal Mulai Tugas</label><input type="date" id="tglMulai">
+<label>Tanggal Selesai Tugas</label><input type="date" id="tglSelesai">
+<label>Tempat Tujuan</label><input id="tempat" value="Palangka Raya">
+<label>Penandatangan - Nama</label><input id="ttdNama" value="Drs. H. ...">
+<label>Penandatangan - NIP</label><input id="ttdNip" value="196...">
+<label>Penandatangan - Jabatan</label><input id="ttdJab" value="Kepala Badan Kepegawaian Daerah">
+<br><br><button class="btn-green" onclick="buatSurat()">👁️ LIHAT & CETAK SURAT</button>
+</div>
+<div class="card" id="hasil" style="display:none"></div>
 <script>
-window.onerror=function(m){document.getElementById('info').innerText='ERROR JS: '+m;};
-document.getElementById('file').addEventListener('change',function(e){
-var f=e.target.files[0]; if(!f) return;
-document.getElementById('info').innerText='Lagi baca: '+f.name;
-var r=new FileReader();
-r.onload=function(ev){
-try{
-var wb=XLSX.read(ev.target.result,{type:'array'});
-var ws=wb.Sheets[wb.SheetNames[0]];
-var rows=XLSX.utils.sheet_to_json(ws,{header:1});
-document.getElementById('info').innerText='BERHASIL! Baris: '+rows.length+' | Baris pertama: '+JSON.stringify(rows[0]);
-}catch(err){document.getElementById('info').innerText='GAGAL BACA: '+err.message;}
-};
-r.readAsArrayBuffer(f);
-});
+window.onerror=function(m){var e=document.getElementById('err');e.style.display='block';e.innerText='ERROR JS: '+m+'\nCoba refresh / buka di Incognito';};
+var DB=[];
+function fmtTgl(v){if(!v)return '-';var d=new Date(v);if(isNaN(d))return v;var b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return d.getDate()+' '+b[d.getMonth()]+' '+d.getFullYear();}
+function cariNIP(q){q=(q||'').toString().toLowerCase();if(q.length<3)return[];return DB.filter(function(p){return (String(p.NIP||'').toLowerCase().indexOf(q)>-1)||(String(p.NAMA||'').toLowerCase().indexOf(q)>-1);}).slice(0,10);}
+function tambahPeg(nip,nama){var id='p'+Date.now()+Math.floor(Math.random()*999);var d=document.createElement('div');d.className='peg';d.id=id;d.innerHTML='<div class="row"><div><label>NIP</label><input class="nip" value="'+(nip||'')+'" placeholder="Ketik NIP / Nama, min 3 huruf"><div class="sug" style="display:none"></div></div><div><label>NAMA</label><input class="nama" value="'+(nama||'')+'"></div></div><div class="row"><div><label>JABATAN</label><input class="jab"></div><div><label>GOLONGAN</label><input class="gol"></div></div><button class="btn-red" style="margin-top:8px" onclick="document.getElementById(\''+id+'\').remove()">Hapus</button>';document.getElementById('listPeg').appendChild(d);var inp=d.querySelector('.nip');var sug=d.querySelector('.sug');inp.addEventListener('input',function(){var hasil=cariNIP(inp.value);if(!hasil.length){sug.style.display='none';return;}sug.innerHTML=hasil.map(function(p){return '<div data-nip="'+p.NIP+'" data-nama="'+p.NAMA+'" data-jab="'+(p.JABATAN||'')+'" data-gol="'+(p.GOLRU||'')+'">'+p.NIP+' - '+p.NAMA+'</div>';}).join('');sug.style.display='block';sug.querySelectorAll('div').forEach(function(el){el.onclick=function(){d.querySelector('.nip').value=el.getAttribute('data-nip');d.querySelector('.nama').value=el.getAttribute('data-nama');d.querySelector('.jab').value=el.getAttribute('data-jab');d.querySelector('.gol').value=el.getAttribute('data-gol');sug.style.display='none';};});});}
+tambahPeg();tambahPeg();
+document.getElementById('fileExcel').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;document.getElementById('dbInfo').innerText='Lagi baca file: '+f.name+'...';var r=new FileReader();r.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];var rows=XLSX.utils.sheet_to_json(ws,{defval:''});DB=rows;document.getElementById('dbInfo').innerText='Database ke-load: '+DB.length+' pegawai ✅ | Ketik NIP / Nama di kotak pegawai, pilih yang muncul';}catch(err){document.getElementById('dbInfo').innerText='GAGAL BACA: '+err.message;}};r.readAsArrayBuffer(f);});
+function buatSurat(){var pegs=[];document.querySelectorAll('.peg').forEach(function(el,i){var nip=el.querySelector('.nip').value;if(nip)pegs.push({no:i+1,nip:nip,nama:el.querySelector('.nama').value,jab:el.querySelector('.jab').value,gol:el.querySelector('.gol').value});});if(!pegs.length){alert('Isi dulu minimal 1 pegawai!');return;}var rows=pegs.map(function(p){return '<tr><td style="text-align:center">'+p.no+'</td><td>'+p.nama+'</td><td>'+p.nip+'</td><td>'+p.jab+'</td><td>'+p.gol+'</td></tr>';}).join('');var h=document.getElementById('hasil');h.style.display='block';h.innerHTML='<div style="text-align:center"><b>PEMERINTAH PROVINSI KALIMANTAN TENGAH</b><br><b>BADAN KEPEGAWAIAN DAERAH</b><br>Jl. ... Palangka Raya</div><hr><div style="text-align:center"><b><u>SURAT TUGAS</u></b><br>Nomor: '+document.getElementById('noSurat').value+'</div><br><p>Dasar: '+document.getElementById('dasar').value+'</p><p><b>MENUGASKAN:</b></p><table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>No</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Gol</th></tr>'+rows+'</table><p>Untuk: '+document.getElementById('untuk').value+'</p><p>Pada tanggal '+fmtTgl(document.getElementById('tglMulai').value)+' s.d '+fmtTgl(document.getElementById('tglSelesai').value)+' bertempat di '+document.getElementById('tempat').value+'.</p><br><div style="text-align:right">Palangka Raya, '+fmtTgl(document.getElementById('tglSurat').value)+'<br>'+document.getElementById('ttdJab').value+'<br><br><br><br><b><u>'+document.getElementById('ttdNama').value+'</u></b><br>NIP. '+document.getElementById('ttdNip').value+'</div><br><div class="no-print"><button class="btn-blue" onclick="window.print()">🖨️ CETAK / SAVE PDF</button></div>';window.scrollTo(0,document.getElementById('hasil').offsetTop);}
 </script></body></html>
