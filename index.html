@@ -31,7 +31,8 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 .kop-text{flex:1}.kop-text b{font-size:16px}
 .judul{text-align:center;margin:14px 0 8px}.judul b{font-size:14px;text-decoration:underline}
 .nomor{text-align:center;margin-bottom:12px}.isi{text-align:justify}.isi p{margin:6px 0}
-.tbl-surat{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}.tbl-surat th,.tbl-surat td{border:1px solid #000;padding:5px 6px;vertical-align:top}
+.tbl-surat{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}
+.tbl-surat td{border:none!important;padding:1px 4px;vertical-align:top}
 .ttd{margin-top:26px;display:flex;justify-content:flex-end;text-align:center}.ttd-inner{width:280px}
 @media print{body{background:#fff;padding:0}.container{display:block}.no-print{display:none!important}.paper{box-shadow:none;padding:20px}}
 </style>
@@ -42,7 +43,7 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 <h2>📝 SPT - BKD Kalsel</h2>
 <label>📊 1. IMPORT EXCEL NOMINATIF (Sekali aja)</label>
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
-<div class="small" id="infoMaster">Master: belum ada. Import file SEPTEMBER_2025...xlsx</div>
+<div class="small" id="infoMaster">Master: belum ada. Import file Excel nominatif dulu.</div>
 <label>Nomor Surat</label>
 <input id="nomor" value="800.1.11.1 / D-Sekr.3-BKD/2026" oninput="render()">
 <label>Dasar</label>
@@ -56,15 +57,13 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 <label>Penandatangan</label><input id="penandatangan" value="NORYADI, S.E, M.Si" oninput="render()">
 <label>NIP Penandatangan</label><input id="nipTTD" value="197301271998031002" oninput="render()">
 <label>Pangkat Penandatangan</label><input id="pangkatTTD" value="Pembina Tingkat I / IV.b" oninput="render()">
-
 <hr>
 <label>👤 2. TAMBAH PEGAWAI - KETIK NIP AJA</label>
 <input id="mNipCari" placeholder="Ketik NIP... misal 19700714" inputmode="numeric" oninput="cariNIP()" autocomplete="off">
 <div class="saran" id="saranNIP"></div>
 <div class="hasil" id="hasilCari"></div>
 <button class="btn btn-blue" onclick="tambahByNIP()">+ Tambah Pegawai Ini</button>
-<div class="small">Bisa ketik NIP lengkap, atau ketik Nama juga. Data Nama/Pangkat/Jabatan otomatis dari Excel.</div>
-
+<div class="small">Ketik NIP atau Nama. Data Nama / Pangkat / Jabatan otomatis dari Excel.</div>
 <div class="small" id="infoPegawai"></div>
 <table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Aksi</th></tr></thead><tbody id="listPegawai"></tbody></table>
 <button class="btn btn-dark" onclick="window.print()">🖨 Cetak / PDF</button>
@@ -81,8 +80,7 @@ th,td{border:1px solid #ddd;padding:6px;text-align:left}
 <div class="isi">
 <p><b>Dasar :</b> <span id="pDasar"></span></p>
 <p style="text-align:center"><b>MEMERINTAHKAN :</b></p>
-<p><b>Kepada :</b></p>
-<table class="tbl-surat"><thead><tr><th>No</th><th>Nama / NIP</th><th>Pangkat / Gol. Ruang</th><th>Jabatan</th></tr></thead><tbody id="pTabel"></tbody></table>
+<table class="tbl-surat"><tbody><tr><td style="width:60px"><b>Kepada :</b></td><td id="pTabel"></td></tr></tbody></table>
 <p><b>Untuk :</b> <span id="pUntuk"></span></p>
 <p><b>Hari / Tanggal :</b> <span id="pHari"></span></p>
 <p><b>Tempat :</b> <span id="pTempat"></span></p>
@@ -103,7 +101,16 @@ function save(){ localStorage.setItem('spt_bkd',JSON.stringify(pegawai)); localS
 function formatTgl(v){ if(!v) return ''; return new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}); }
 function render(){
   pNomor.innerText=nomor.value; pDasar.innerText=dasar.value; pUntuk.innerText=untuk.value; pHari.innerText=hari.value; pTempat.innerText=tempat.value; pAlamat.innerText=alamat.value; pTgl.innerText=formatTgl(tglSurat.value); pNamaTTD.innerText=penandatangan.value; pNipTTD.innerText=nipTTD.value; pPangkatTTD.innerText=pangkatTTD.value;
-  pTabel.innerHTML = pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}<br>NIP. ${p.nip}</td><td>${p.pangkat}</td><td>${p.jabatan}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center">- Belum ada pegawai -</td></tr>';
+  pTabel.innerHTML = pegawai.map((p,i)=>`
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <div>${i+1}.</div>
+    <div style="flex:1">
+      <div style="display:flex"><div style="width:105px">Nama</div><div>: ${p.nama}</div></div>
+      <div style="display:flex"><div style="width:105px">NIP</div><div>: ${p.nip}</div></div>
+      <div style="display:flex"><div style="width:105px">Pangkat / Gol.</div><div>: ${p.pangkat}</div></div>
+      <div style="display:flex"><div style="width:105px">Jabatan</div><div>: ${p.jabatan}</div></div>
+    </div>
+  </div>`).join('') || '- Belum ada pegawai -';
   listPegawai.innerHTML = pegawai.map((p,i)=>`<tr><td>${i+1}</td><td>${p.nama}</td><td>${p.nip}</td><td><button onclick="hapus(${i})">🗑</button></td></tr>`).join('');
   infoPegawai.innerText = `Total di surat: ${pegawai.length} pegawai.`;
   infoMaster.innerText = master.length ? `Master: ${master.length} pegawai dari Excel. Siap dicari by NIP.` : 'Master: belum ada. Import file Excel nominatif dulu.';
@@ -149,16 +156,36 @@ excelFile.addEventListener('change', e=>{
       const wb=XLSX.read(ev.target.result,{type:'array'});
       const ws=wb.Sheets[wb.SheetNames[0]];
       const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+      let headerIdx=-1, col={};
+      for(let i=0;i<Math.min(5,rows.length);i++){
+        let row = (rows[i]||[]).map(c=>String(c||'').toUpperCase());
+        let hasNama = row.findIndex(c=>c.includes('NAMA'));
+        let hasNip = row.findIndex(c=>c.includes('NIP'));
+        if(hasNama!==-1 && hasNip!==-1){
+          headerIdx=i;
+          row.forEach((c,idx)=>{
+            if(c.includes('NAMA')) col.nama=idx;
+            if(c.includes('NIP')) col.nip=idx;
+            if(c.includes('PANGKAT')||c.includes('GOL')) col.pangkat=idx;
+            if(c.includes('JABATAN')) col.jabatan=idx;
+          });
+          break;
+        }
+      }
+      if(headerIdx===-1) return alert('Judul NAMA / NIP gak ketemu di Excel. Cek lagi file-nya ngab!');
       let baru=[];
       rows.forEach((row,idx)=>{
-        if(idx<2) return;
-        if(!row[1] || !row[2]) return;
-        let gol=String(row[3]||'').trim();
-        if(!gol) return;
-        baru.push({nama:String(row[1]).trim(), nip:String(row[2]).trim(), pangkat:toPangkat(gol), jabatan:cleanJabatan(row[5])});
+        if(idx<=headerIdx) return;
+        let nama = String(row[col.nama]||'').trim();
+        let nip = String(row[col.nip]||'').trim();
+        if(!nama || !nip) return;
+        if(/^\d+$/.test(nama) && /[A-Za-z]/.test(nip)){ let tmp=nama; nama=nip; nip=tmp; }
+        let gol = col.pangkat!=null ? String(row[col.pangkat]||'').trim() : '';
+        let jab = col.jabatan!=null ? String(row[col.jabatan]||'').trim() : '';
+        baru.push({nama, nip, pangkat:toPangkat(gol), jabatan:cleanJabatan(jab)});
       });
-      if(!baru.length) return alert('Excel kosong / format beda. Pake file nominatif yang lu kirim tadi.');
-      if(confirm(`Ketemu ${baru.length} pegawai. Simpan jadi Master?`)){ master=baru; save(); alert('Berhasil! Master '+baru.length+' pegawai tersimpan. Sekarang tinggal ketik NIP aja.'); }
+      if(!baru.length) return alert('Excel kosong!');
+      if(confirm(`Ketemu ${baru.length} pegawai. Simpan jadi Master?`)){ master=baru; save(); alert('Berhasil! Master '+baru.length+' pegawai tersimpan.'); }
     }catch(err){ alert('Gagal baca Excel: '+err.message); }
   };
   r.readAsArrayBuffer(f);
