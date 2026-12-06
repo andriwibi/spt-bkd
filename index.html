@@ -1,94 +1,22 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SURAT TUGAS - BKD KALSEL</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-*{box-sizing:border-box} body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2f7;margin:0;padding:14px;color:#1e293b}
-.wrap{max-width:920px;margin:0 auto}
-.top{background:#fff;padding:22px;border-radius:18px;box-shadow:0 8px 30px #0f172a14;margin-bottom:16px;overflow:hidden}
-.top-head{background:linear-gradient(135deg,#1e40af,#0ea5e9);margin:-22px -22px 18px;padding:22px;color:#fff}
-.top-head h2{margin:0;font-size:20px}.top-head p{margin:6px 0 0;opacity:.9;font-size:13px}
-label{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#334155;display:block;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:12px 13px;border:1.5px solid #cbd5e1;border-radius:12px;font-family:inherit;font-size:14px;background:#f8fafc;outline:none}
-input:focus,select:focus,textarea:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 4px #2563eb1a}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px} .row3{display:grid;grid-template-columns:1fr 120px 120px;gap:12px}
-button{padding:12px 16px;border:0;border-radius:12px;font-weight:800;cursor:pointer;background:#0f172a;color:#fff;margin-top:12px;font-size:14px}
-.btn2{background:linear-gradient(135deg,#059669,#10b981)} .btnAdd{background:#2563eb} .btnDel{background:#ef4444;padding:10px 12px;margin:0;font-size:12px}
-.hint{font-size:12px;color:#64748b;background:#f1f5f9;padding:10px 12px;border-radius:10px;margin-top:6px;line-height:1.5}
-.nipCard{background:#f8fafc;border:1.5px solid #e2e8f0;padding:14px;border-radius:14px;margin-top:10px;position:relative}
-.nipCard .topRow{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:end}
-.found{margin-top:8px;font-size:13px;color:#059669;font-weight:700;background:#ecfdf5;padding:8px 10px;border-radius:8px;display:none}
-.notfound{margin-top:8px;font-size:12px;color:#dc2626;font-weight:600;background:#fef2f2;padding:8px 10px;border-radius:8px;display:none}
-.sug{position:absolute;left:14px;right:14px;top:100%;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 30px #0002;z-index:10;max-height:220px;overflow:auto;display:none}
-.sug div{padding:10px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9;font-size:13px}.sug div:hover{background:#eff6ff}.sug div b{display:block}.sug div span{color:#64748b;font-size:12px}
-.paper{width:100%;background:#fff;padding:48px 52px;min-height:1050px;box-shadow:0 4px 20px #0002;font-size:12pt;line-height:1.35;color:#000;font-family:'Times New Roman',serif;border-radius:4px}
-.kop{display:flex;gap:12px;border-bottom:3px double #000;padding-bottom:8px;align-items:center}.kop img{width:78px;height:78px;object-fit:contain}
-.kop-text{text-align:center;flex:1}.kop-text .l1{font-size:12pt}.kop-text .l2{font-size:16pt;font-weight:700}.kop-text .l3{font-size:12pt}.kop-text .l4{font-size:10pt}
-.judul{text-align:center;margin:14px 0 4px}.judul b{font-size:13pt;text-decoration:underline}.judul div{font-size:12pt}
-.tbl{width:100%;border-collapse:collapse}.tbl td{vertical-align:top;padding:1px 0}
-.tbl td.lbl{white-space:nowrap;padding-right:2px}.tbl td.colon{width:14px;text-align:center}.tbl td.val{text-align:justify}
-.inner{width:100%;border-collapse:collapse}.inner td{vertical-align:top;padding:0}
-.inner td.ilbl{white-space:nowrap;padding-right:2px}.inner td.icolon{width:12px;text-align:center}.inner td.ival{text-align:left}
-.untuk-sub{width:100%;border-collapse:collapse;margin-top:1px}.untuk-sub td{vertical-align:top;padding:0}
-.untuk-sub td.lbl{white-space:nowrap;padding-right:2px}.untuk-sub td.colon{width:12px;text-align:center}
-.ttd{margin-top:26px;display:flex;justify-content:flex-end}.ttd-in{width:340px;text-align:left}.ttd-in p{margin:0;text-align:left}.ttd-space{height:58px}
-@media(max-width:700px){body{padding:8px}.paper{padding:28px 20px}.row,.row3,.nipCard .topRow{grid-template-columns:1fr}}
-@media print{body{background:#fff;padding:0}.top{display:none}.wrap{max-width:none}.paper{box-shadow:none;padding:40px 45px;border-radius:0}}
-</style></head>
-<body>
-<div class="wrap">
-<div class="top">
-<div class="top-head"><h2>✏️ SURAT TUGAS — BKD PROV KALSEL</h2><p>Urut otomatis: Kepala Badan &gt; Sekretaris &gt; Kepala Bidang &gt; Kasubbag / Kasubbid &gt; Staf (by Pangkat)</p></div>
-<label>📂 1. Upload Excel Pegawai (.xlsx)</label><input type="file" id="file" accept=".xlsx,.xls"><div id="dbInfo" class="hint">⚠️ Belum ada Excel di-load.</div><div id="colInfo" class="hint" style="display:none"></div>
-<label>👥 2. Pegawai Yang Ditugaskan</label>
-<div id="nipList"></div>
-<button class="btnAdd" onclick="addNip()">+ Tambah Pegawai</button>
-<div class="row3"><div><label>Nomor Urut</label><input id="noUrut" value="777" oninput="render()"></div><div><label>D / L</label><select id="dl" onchange="render()"><option value="D">D - Dalam</option><option value="L">L - Luar</option></select></div><div><label>Tahun</label><input id="tahun" value="2026" oninput="render()"></div></div>
-<div class="row"><div><label>Dasar</label><textarea id="dasar" rows="3" oninput="render()">Surat Sekretariat DPRD Provinsi Kalimantan Selatan Nomor 800.1.11.1/123/DPRD/2026 tanggal 25 November 2026 perihal Permohonan Narasumber.</textarea></div><div><label>Untuk - Kalimat Utama</label><textarea id="untuk" rows="3" oninput="render()">Menjadi Narasumber pada kegiatan Sosialisasi dan Bimbingan Teknis Pengelolaan Kepegawaian / Undangan di Lingkungan DPRD Provinsi Kalimantan Selatan.</textarea></div></div>
-<div class="row"><div><label>Hari / Tanggal</label><input id="hari" value="Senin / 30 November 2026" oninput="render()"></div><div><label>Tempat</label><input id="tempat" value="Kantor Sekretariat DPRD Provinsi Kalimantan Selatan" oninput="render()"></div></div>
-<label>Alamat</label><input id="alamat" value="Jl. Lambung Mangkurat No.18 Banjarmasin" oninput="render()">
-<div class="row"><div><label>Tanggal Surat (TTD)</label><input id="tgl" value="Banjarmasin, 1 Desember 2026" oninput="render()"></div><div><label>Nama Penandatangan</label><input id="ttdNama" value="NORYADI, S.E, M.Si" oninput="render()"></div></div>
-<div class="row"><div><label>Pangkat Penandatangan</label><input id="ttdPangkat" value="Pembina Tingkat I / IV.b" oninput="render()"></div><div><label>NIP Penandatangan</label><input id="ttdNip" value="NIP. 197301271998031002" oninput="render()"></div></div>
-<button class="btn2" onclick="updatePreview()">🔄 UPDATE PREVIEW</button> <button onclick="window.print()">🖨️ CETAK / PDF</button>
-</div>
-<div class="paper">
-<div class="kop"><img src="https://upload.wikimedia.org/wikipedia/commons/8/84/Lambang_Provinsi_Kalimantan_Selatan.png" onerror="this.style.display='none'"><div class="kop-text"><div class="l1">PEMERINTAH PROVINSI KALIMANTAN SELATAN</div><div class="l2">BADAN KEPEGAWAIAN DAERAH</div><div class="l3">Jalan Jend. Sudirman No. 1 Telp. (0511) 3364617</div><div class="l4">BANJARBARU - 70711</div></div><div style="width:78px"></div></div>
-<div class="judul"><b>SURAT TUGAS</b><div id="pNomor"></div></div>
-<table class="tbl"><tr><td class="lbl">Dasar</td><td class="colon">:</td><td class="val" id="pDasar"></td></tr></table>
-<p style="text-align:center;margin:8px 0"><b>MEMERINTAHKAN :</b></p>
-<table class="tbl"><tr><td class="lbl">Kepada</td><td class="colon">:</td><td class="val" id="pKepada"></td></tr><tr><td class="lbl">Untuk</td><td class="colon">:</td><td class="val"><span id="pUntuk"></span><table class="untuk-sub"><tr><td class="lbl">Hari / Tanggal</td><td class="colon">:</td><td id="pHari"></td></tr><tr><td class="lbl">Tempat</td><td class="colon">:</td><td id="pTempat"></td></tr><tr><td class="lbl">Alamat</td><td class="colon">:</td><td id="pAlamat"></td></tr></table></td></tr></table>
-<p style="margin:10px 0 4px">Hal-hal yang berkaitan dengan pelaksanaan tugas ini agar dilaksanakan dengan sebaik-baiknya dan penuh tanggung jawab, serta melaporkan hasilnya kepada Kepala Badan Kepegawaian Daerah Provinsi Kalimantan Selatan.</p>
-<p style="margin:0">Demikian Surat Tugas ini dibuat untuk dilaksanakan sebagaimana mestinya.</p>
-<div class="ttd"><div class="ttd-in"><p id="pTgl"></p><p>Kepala Badan Kepegawaian Daerah</p><p>Provinsi Kalimantan Selatan,</p><div class="ttd-space"></div><p><b><u id="pTtdNama"></u></b></p><p id="pTtdPangkat"></p><p id="pTtdNip"></p></div></div>
-</div>
-</div>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TES BACA EXCEL</title><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body style="font-family:Arial;padding:20px">
+<h2>TES BACA EXCEL</h2>
+<input type="file" id="file" accept=".xlsx,.xls"><br><br>
+<div id="info" style="background:#eee;padding:15px;border-radius:10px">Belum ada file</div>
+<br><button onclick="alert('JS HIDUP!')">TES TOMBOL JS</button>
 <script>
-let data=[];
-let COL={nama:1,nip:2,pangkat:11,jabatan:15};
-let pickedList=[];
-let lastSug=[];
-let lastSugCard=-1;
-function onlyDigit(s){ s=String(s==null?'':s); let o=''; for(let i=0;i<s.length;i++){ let c=s.charAt(i); if(c>='0'&&c<='9') o+=c; } return o; }
-function low(s){ return String(s||'').toLowerCase(); }
-function rankGol(g){ g=String(g||'').toUpperCase(); if(g.indexOf('IV')>=0){ if(g.indexOf('/ E')>=0) return 45; if(g.indexOf('/ D')>=0) return 44; if(g.indexOf('/ C')>=0) return 43; if(g.indexOf('/ B')>=0) return 42; if(g.indexOf('/ A')>=0) return 41; return 40; } if(g.indexOf('III')>=0){ if(g.indexOf('/ D')>=0) return 34; if(g.indexOf('/ C')>=0) return 33; if(g.indexOf('/ B')>=0) return 32; if(g.indexOf('/ A')>=0) return 31; return 30; } if(g.indexOf('II')>=0){ if(g.indexOf('/ D')>=0) return 24; if(g.indexOf('/ C')>=0) return 23; if(g.indexOf('/ B')>=0) return 22; if(g.indexOf('/ A')>=0) return 21; return 20; } if(g.indexOf('I')>=0) return 10; return 0; }
-function rankJabatan(j){ let s=low(j); if(s.indexOf('kepala badan')>=0) return 100; if(s.indexOf('kepala kantor')>=0) return 100; if(s.indexOf('kepala dinas')>=0) return 100; if(s.indexOf('kepala')>=0 && s.indexOf('badan')>=0) return 100; if(s.indexOf('sekretaris')>=0) return 90; if(s.indexOf('kepala bidang')>=0) return 80; if(s.indexOf('kabid')>=0) return 80; if(s.indexOf('kepala sub bidang')>=0) return 70; if(s.indexOf('kepala sub bagian')>=0) return 70; if(s.indexOf('kasubbid')>=0) return 70; if(s.indexOf('kasubbag')>=0) return 70; if(s.indexOf('kepala sub')>=0) return 70; if(s.indexOf('kepala seksi')>=0) return 70; return 0; }
-function getPegawai(r){ let jab=String(r[COL.jabatan]||'').trim(); let pang=String(r[COL.pangkat]||'').trim(); return {nama:String(r[COL.nama]||'').trim(), nip:String(r[COL.nip]||'').trim(), pangkat:pang, jabatan:jab, rank:rankGol(pang), jRank:rankJabatan(jab)}; }
-function allPegawai(){ let out=[]; for(let i=0;i<data.length;i++) out.push(getPegawai(data[i])); return out; }
-function findByNip(q){ let cq=onlyDigit(q); if(!cq) return null; let list=allPegawai(); for(let i=0;i<list.length;i++) if(onlyDigit(list[i].nip)===cq) return list[i]; return null; }
-function searchPegawai(q){ q=String(q||'').trim(); if(!q||!data.length) return []; let cq=onlyDigit(q); let lq=low(q); let out=[]; let list=allPegawai(); for(let i=0;i<list.length;i++){ let p=list[i]; if(cq.length>=3 && onlyDigit(p.nip).indexOf(cq)>=0) out.push(p); else if(lq.length>=2 && low(p.nama).indexOf(lq)>=0) out.push(p); if(out.length>=10) break; } return out; }
-function addNip(){ let idx=pickedList.length; pickedList.push(null); let d=document.createElement('div'); d.className='nipCard'; d.setAttribute('data-idx',idx); d.innerHTML='<div class="topRow"><div><label style="margin:0 0 6px">NIP / Nama Pegawai</label><input class="nipInput" placeholder="Ketik Nama, misal ANDI..." autocomplete="off" oninput="onNipInput(this)"></div><div><button class="btnDel" onclick="removeCard(this)">Hapus</button></div></div><div class="found"></div><div class="notfound"></div><div class="sug"></div>'; document.getElementById('nipList').appendChild(d); render(); }
-function removeCard(btn){ let card=btn.closest('.nipCard'); let idx=parseInt(card.getAttribute('data-idx')); pickedList[idx]=null; card.remove(); render(); }
-function onNipInput(inp){ let card=inp.closest('.nipCard'); let idx=parseInt(card.getAttribute('data-idx')); pickedList[idx]=null; let sug=card.querySelector('.sug'); let v=inp.value.trim(); if(!v||!data.length){ sug.style.display='none'; render(); return; } let list=searchPegawai(v); lastSug=list; lastSugCard=idx; if(list.length){ let h=''; for(let i=0;i<list.length;i++){ let p=list[i]; h+='<div onclick="pickPegawai('+i+')"><b>'+p.nama+'</b><span>'+p.nip+' | '+p.jabatan+'</span></div>'; } sug.innerHTML=h; sug.style.display='block'; } else { sug.style.display='none'; } render(); }
-function pickPegawai(i){ let p=lastSug[i]; if(!p) return; let idx=lastSugCard; pickedList[idx]=p; let cards=document.querySelectorAll('.nipCard'); for(let k=0;k<cards.length;k++){ if(parseInt(cards[k].getAttribute('data-idx'))===idx){ cards[k].querySelector('.nipInput').value=p.nip; cards[k].querySelector('.sug').style.display='none'; } } render(); }
-document.addEventListener('click',function(e){ if(!e.target.closest('.nipCard')){ let all=document.querySelectorAll('.sug'); for(let i=0;i<all.length;i++) all[i].style.display='none'; } });
-function saveDB(){ try{ localStorage.setItem('bkd_V8_FIX', JSON.stringify({data:data, col:COL})); }catch(e){} }
-function loadDB(){ try{ let s=localStorage.getItem('bkd_V8_FIX'); if(s){ let o=JSON.parse(s); data=o.data||[]; if(o.col) COL=o.col; if(data.length){ document.getElementById('dbInfo').innerText='Database kesimpen: '+data.length+' pegawai.'; showColInfo(); return true; } } }catch(e){} return false; }
-function showColInfo(){ let el=document.getElementById('colInfo'); el.style.display='block'; el.innerText='Kolom terdeteksi - Nama: kolom '+(COL.nama+1)+' | NIP: kolom '+(COL.nip+1)+' | Pangkat: kolom '+(COL.pangkat+1)+' | Jabatan: kolom '+(COL.jabatan+1); }
-function detectCols(header){ let found={nama:-1,nip:-1,pangkat:-1,jabatan:-1}; for(let c=0;c<header.length;c++){ let h=low(header[c]); if(h.indexOf('nama')>=0 && found.nama<0) found.nama=c; if(h.indexOf('nip')>=0 && found.nip<0) found.nip=c; if((h.indexOf('pangkat')>=0 || h.indexOf('gol')>=0) && found.pangkat<0) found.pangkat=c; if(h.indexOf('jabatan')>=0 && found.jabatan<0) found.jabatan=c; } if(found.nama>=0) COL.nama=found.nama; if(found.nip>=0) COL.nip=found.nip; if(found.pangkat>=0) COL.pangkat=found.pangkat; if(found.jabatan>=0) COL.jabatan=found.jabatan; }
-function sortPegawai(list){ let a=list.slice(); a.sort(function(x,y){ if(y.jRank!==x.jRank) return y.jRank-x.jRank; if(y.rank!==x.rank) return y.rank-x.rank; return x.nama<y.nama?-1:1; }); return a; }
-function getSelected(){ let sel=[]; for(let i=0;i<pickedList.length;i++) if(pickedList[i]) sel.push(pickedList[i]); return sortPegawai(sel); }
-function updatePreview(){ render(); if(!data.length){ alert('Excel belum ke-load ngab! Upload Excel dulu.'); return; } let cards=document.querySelectorAll('.nipCard'); let ok=0; for(let i=0;i<cards.length;i++){ let idx=parseInt(cards[i].getAttribute('data-idx')); if(pickedList[idx]) ok++; } if(ok===0){ alert('Belum ada yang ke-pilih ngab! Ketik NAMA, lalu KLIK namanya dari saran sampai muncul hijau OK.'); return; } alert('Preview udah ke-update! '+ok+' pegawai ke-pilih, udah ke-urut otomatis by jabatan. Scroll ke bawah.'); document.querySelector('.paper').scrollIntoView({behavior:'smooth'}); }
-document.getElementById('file').addEventListener('change',function(e){ let f=e.target.files[0]; if(!f) return; document.getElementById('dbInfo').innerText='Lagi baca file: '+f.name+' ... tunggu sebentar'; let r=new FileReader(); r.onload=function(ev){ try{ let wb=XLSX.read(ev.target.result,{type:'array', cellDates:true}); let ws=wb.Sheets[wb.SheetNames[0]]; let range=XLSX.utils.decode_range(ws['!ref']); let rows=[]; let header=[]; for(let C=range.s.c;C<=range.e.c;C++){ let cell=ws[XLSX.utils.encode_cell({r:range.s.r,c:C})]; let v=''; if(cell){ if(cell.w!=null) v=String(cell.w); else if(cell.v!=null) v=String(cell.v); } header.push(v.trim()); } detectCols(header); for(let R=range.s.r+1;R<=range.e.r;R++){ let row=[]; for(let C=range.s.c;C<=range.e.c;C++){ let cell=ws[XLSX.utils.encode_cell({r:R,c:C})]; let v=''; if(cell){ if(cell.w!=null) v=String(cell.w); else if(cell.v!=null) v=String(cell.v); if(v.charAt(0)==="'") v=v.slice(1); v=v.trim(); } row.push(v); } let ada=false; for(let k=0;k<row.length;k++) if(row[k]!=='') ada=true; if(ada) rows.push(row); } data=rows; pickedList=[]; document.getElementById('nipList').innerHTML=''; saveDB(); document.getElementById('dbInfo').innerText='Database ke-load: '+data.length+' pegawai. Sekarang ketik NAMA, klik nama dari saran.'; showColInfo(); addNip(); addNip(); render(); }catch(err){ document.getElementById('dbInfo').innerText='GAGAL BACA EXCEL: '+err.message+' - Coba save ulang Excel-nya di WPS / Excel terus upload lagi.'; } }; r.readAsArrayBuffer(f); });
-function render(){ let cards=document.querySelectorAll('.nipCard'); for(let i=0;i<cards.length;i++){ let card=cards[i]; let idx=parseInt(card.getAttribute('data-idx')); let inp=card.querySelector('.nipInput'); let q=inp.value; let infoOk=card.querySelector('.found'); let infoNo=card.querySelector('.notfound'); infoOk.style.display='none'; infoNo.style.display='none'; let p=pickedList[idx]; if(p){ infoOk.style.display='block'; infoOk.innerText='OK '+p.nama+' | '+p.jabatan+' | '+p.pangkat; continue; } if(!q||!q.trim()) continue; if(!data.length){ infoNo.style.display='block'; infoNo.innerText='Upload Excel dulu ngab.'; continue; } let f=findByNip(q); if(f){ pickedList[idx]=f; infoOk.style.display='block'; infoOk.innerText='OK '+f.nama+' | '+f.jabatan+' | '+f.pangkat; } else { infoNo.style.display='block'; infoNo.innerText='Belum ke-pilih. Ketik NAMA aja (misal ANDI), lalu KLIK namanya dari saran di bawah sampai muncul hijau OK.'; } } let sel=getSelected(); let html=''; if(sel.length===0) html='<i>Belum ada pegawai. Ketik NIP di atas.</i>'; for(let i=0;i<sel.length;i++){ let p=sel[i]; html+='<table class="inner"><tr><td style="width:22px">'+(i+1)+'.</td><td><table class="inner"><tr><td class="ilbl">Nama</td><td class="icolon">:</td><td class="ival">'+p.nama+'</td></tr><tr><td class="ilbl">NIP</td><td class="icolon">:</td><td class="ival">'+p.nip+'</td></tr><tr><td class="ilbl">Pangkat / Golongan Ruang</td><td class="icolon">:</td><td class="ival">'+p.pangkat+'</td></tr><tr><td class="ilbl">Jabatan</td><td class="icolon">:</td><td class="ival">'+p.jabatan+'</td></tr></table></td></tr></table>'; } document.getElementById('pKepada').innerHTML=html; let dl=document.getElementById('dl').value; document.getElementById('pNomor').innerText='Nomor : 800.1.11.1 / '+(document.getElementById('noUrut').value||'.........')+' '+dl+'-Sekr.3.BKD / '+(document.getElementById('tahun').value||'2026'); document.getElementById('pUntuk').innerText=document.getElementById('untuk').value; document.getElementById('pDasar').innerText=document.getElementById('dasar').value; document.getElementById('pHari').innerText=document.getElementById('hari').value; document.getElementById('pTempat').innerText=document.getElementById('tempat').value; document.getElementById('pAlamat').innerText=document.getElementById('alamat').value; document.getElementById('pTgl').innerText=document.getElementById('tgl').value; document.getElementById('pTtdNama').innerText=document.getElementById('ttdNama').value; document.getElementById('pTtdPangkat').innerText=document.getElementById('ttdPangkat').value; document.getElementById('pTtdNip').innerText=document.getElementById('ttdNip').value; }
-loadDB(); if(document.querySelectorAll('.nipCard').length===0){ addNip(); addNip(); } render();
+window.onerror=function(m){document.getElementById('info').innerText='ERROR JS: '+m;};
+document.getElementById('file').addEventListener('change',function(e){
+var f=e.target.files[0]; if(!f) return;
+document.getElementById('info').innerText='Lagi baca: '+f.name;
+var r=new FileReader();
+r.onload=function(ev){
+try{
+var wb=XLSX.read(ev.target.result,{type:'array'});
+var ws=wb.Sheets[wb.SheetNames[0]];
+var rows=XLSX.utils.sheet_to_json(ws,{header:1});
+document.getElementById('info').innerText='BERHASIL! Baris: '+rows.length+' | Baris pertama: '+JSON.stringify(rows[0]);
+}catch(err){document.getElementById('info').innerText='GAGAL BACA: '+err.message;}
+};
+r.readAsArrayBuffer(f);
+});
 </script></body></html>
