@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SURAT TUGAS - BKD KALSEL</title>
+<title>SURAT TUGAS - BKD KALSEL (INPUT NIP)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box} body{font-family:'Times New Roman',serif;background:#e8e8e8;margin:0;padding:12px}
@@ -34,12 +34,11 @@ button{padding:10px 14px;border:0;border-radius:8px;font-weight:800;cursor:point
 <body>
 <div class="wrap">
 <div class="top">
-<h2>✏️ SURAT TUGAS - BKD PROV KALSEL</h2>
+<h2>✏️ SURAT TUGAS - BKD PROV KALSEL (INPUT NIP)</h2>
 <div class="hint">1. Upload Excel → 2. Ketik NIP aja, otomatis keisi → 3. Isi Nomor D/L + Tahun → 4. Cetak</div>
 <label>Upload Excel Pegawai (.xlsx)</label><input type="file" id="file" accept=".xlsx,.xls"><div id="dbInfo" class="hint">Belum ada Excel di-load. Upload dulu ngab.</div>
 <label>Setting Kolom Excel:</label>
 <div class="colset"><div><label>Nama</label><input id="cNama" value="B" oninput="render()"></div><div><label>NIP</label><input id="cNip" value="C" oninput="render()"></div><div><label>Pangkat / Golongan Ruang</label><input id="cPangkat" value="L" oninput="render()"></div><div><label>Jabatan (P)</label><input id="cJabatan" value="P" oninput="render()"></div></div>
-<div class="hint">Pangkat udah gue kunci di kolom L sesuai kata lu. Kalau masih salah, cek lagi isi kolom L di Excel lu.</div>
 <label>Pegawai Yang Ditugaskan - INPUT NIP AJA (otomatis urut pangkat tertinggi di atas)</label>
 <div id="nipList"></div>
 <button class="btnAdd" onclick="addNip('')">+ Tambah Pegawai</button>
