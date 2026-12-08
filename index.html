@@ -3,66 +3,79 @@
 <title>SURAT TUGAS - BKD KALTENG</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;background:#eef2ff;margin:0;padding:14px}
+*{box-sizing:border-box}
+body{font-family:Inter,Arial,sans-serif;background:#eef2ff;margin:0;padding:14px;color:#0f172a}
 .wrap{max-width:820px;margin:0 auto}
-.header{
-  position:relative; overflow:hidden; text-align:center;
-  padding:52px 20px 22px; color:#fff;
-  background-color:#143a8a;
-  background-image:url("data:image/svg+xml,[STRIPPED]
-.header img, .header h2, .header .badge-bkd{position:relative; z-index:2}
-.header img{box-shadow:0 0 0 3px #facc15, 0 8px 20px rgba(0,0,0,.3)}
-.header h1{margin:0;font-size:20px}.header p{margin:6px 0 0;opacity:.9;font-size:13px}
+
+/* HEADER - SASIRANGAN BIRU KUNING HALUS */
+.header{position:relative;overflow:hidden;text-align:center;padding:26px 20px 20px;color:#fff;border-radius:16px;margin-bottom:14px;background:#143a8a;border-bottom:5px solid #facc15}
+.header::before{content:"";position:absolute;inset:0;opacity:.22;background-image:radial-gradient(circle at 20px 20px, #facc15 2px, transparent 3px),radial-gradient(circle at 60px 60px, #fff 1.5px, transparent 2.5px);background-size:80px 80px}
+.header::after{content:"◆ ✦ ❀ ◆ ✦ ❀ ◆ ✦ ❀ ◆ ✦ ❀ ◆ ✦ ❀ ◆ ✦";position:absolute;left:0;right:0;bottom:4px;font-size:11px;letter-spacing:8px;color:#facc15;opacity:.55;white-space:nowrap;overflow:hidden}
+.header>*{position:relative;z-index:2}
+.header h1{margin:0;font-size:20px;line-height:1.3}
+.header p{margin:8px 0 0;opacity:.9;font-size:13px}
+.status{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:9px 12px;border-radius:10px;font-size:13px;margin-top:14px}
+
+/* CARD */
 .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.card h3{margin:0 0 6px;color:#1e40af}label{font-size:12px;font-weight:800;color:#334155;display:block;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.3px}
-input,select,textarea{width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;background:#f8fafc;outline:none}input:focus,textarea:focus{border-color:#3b82f6;background:#fff}
-button{padding:12px 16px;border:0;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px}.btn-blue{background:#2563eb;color:#fff}.btn-green{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;width:100%;padding:15px;font-size:15px;box-shadow:0 4px 12px rgba(22,163,74,.3)}.btn-red{background:#fee2e2;color:#dc2626}.btn-add{background:#eff6ff;color:#2563eb;border:2px dashed #93c5fd;width:100%}
-.row{display:flex;gap:10px}.row>*{flex:1}.peg{border:2px solid #e0e7ff;border-radius:12px;padding:14px;margin-top:12px;background:#f8fafc}.sug{border:2px solid #2563eb;background:#fff;border-radius:10px;max-height:180px;overflow:auto;position:relative;z-index:10}.sug div{padding:11px;cursor:pointer;border-bottom:1px solid #eee;font-size:13px}.sug div:hover{background:#eff6ff}
-#err{display:none;background:#fee2e2;color:#991b1b;padding:12px;border-radius:10px;font-size:13px;margin-bottom:12px;white-space:pre-wrap}
-.surat{background:#fff;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;color:#000;padding:36px 42px;border-radius:4px}
-.surat .kop{text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:10px}
-.surat .judul{text-align:center;margin:18px 0}.surat table{width:100%;border-collapse:collapse}.surat td{vertical-align:top;padding:1px 3px}
-@media print{body{background:#fff;padding:0}.no-print{display:none!important}.card{box-shadow:none;border:0;padding:0}.surat{padding:0;border-radius:0}.wrap{max-width:none}}
-@media(max-width:600px){.row{flex-direction:column}.surat{padding:20px 16px;font-size:11pt}}
+.card h3{margin:0 0 10px;color:#1e40af;font-size:16px}
+label{font-size:12px;font-weight:800;color:#334155;display:block;margin:14px 0 6px;text-transform:uppercase}
+input,textarea,select{width:100%;padding:11px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;background:#f8fafc;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#3b82f6;background:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{padding:10px 14px;border:0;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px}
+.btn-blue{background:#2563eb;color:#fff}.btn-green{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;width:100%;padding:14px;font-size:15px;margin-top:14px}.btn-gray{background:#e2e8f0;color:#334155}.btn-red{background:#fee2e2;color:#dc2626}
+.hapus{margin-top:8px}
+.small{font-size:12px;color:#64748b;margin:4px 0}
+.hasil-box{margin-top:12px}
+
+/* KERTAS SURAT */
+.surat{background:#fff;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;color:#000;width:215mm;min-height:330mm;padding:20mm 22mm 15mm;margin:0 auto;position:relative}
+.kop{display:flex;align-items:center;gap:12px;border-bottom:3px double #000;padding-bottom:8px;text-align:center;justify-content:center}
+.kop img{width:68px;height:78px;object-fit:contain}
+.kop-text{flex:1}
+.surat table{width:100%;border-collapse:collapse}.surat td{vertical-align:top;padding:1px 2px}
+@media print{@page{size:215mm 330mm;margin:0}body{background:#fff;padding:0}.no-print{display:none!important}.card{box-shadow:none;border:0;padding:0}.wrap{max-width:none}.surat{margin:0;box-shadow:none;border-radius:0}}
+@media(max-width:600px){.row{flex-direction:column}.surat{width:100%;min-height:auto;padding:16px;font-size:11pt;overflow-x:auto}.header h1{font-size:18px}}
 </style></head>
 <body><div class="wrap">
-<div id="err"></div>
 <div class="no-print">
-<div class="header"><h1>📄 SURAT TUGAS - BKD PROV. KALTENG</h1><p>Buat Surat Tugas resmi • Otomatis dari Excel • Siap diajukan ke Pimpinan</p>
-<div id="dbInfo" style="background:rgba(255,255,255,.2);padding:10px 12px;border-radius:10px;font-size:13px;margin-top:12px">📂 Belum ada Excel. Upload TES1.xlsx dulu ya ngab.</div></div>
-<div class="card"><h3>1. Database Pegawai</h3><p style="font-size:13px;color:#64748b;margin:0">Upload sekali, langsung ke-load semua pegawai.</p>
-<label>File Excel (TES1.xlsx)</label><input type="file" id="fileExcel" accept=".xlsx,.xls"></div>
-<div class="card"><h3>2. Pegawai Yang Ditugaskan</h3><p style="font-size:13px;color:#64748b;margin:0">Ketik NIP / Nama, klik yang muncul. Urutan di surat otomatis urut jabatan: Kepala Badan → Sekretaris → Kabid → Kasubbag/Kasubbid → Pangkat tertinggi.</p>
-<div id="listPeg"></div><button class="btn-add" style="margin-top:12px" onclick="tambahPeg()">+ Tambah Pegawai</button></div>
+<div class="header"><h1>📄 SURAT TUGAS - BKD PROV. KALTENG</h1><p>Buat Surat Tugas resmi • Otomatis dari Excel • Siap diajukan ke Pimpinan</p><div class="status" id="statusExcel">📁 Belum ada Excel. Upload TES1.xlsx dulu ya ngab.</div></div>
+
+<div class="card"><h3>1. Database Pegawai</h3><p class="small">Upload sekali, langsung ke-load semua pegawai.</p><label>File Excel (TES1.xlsx)</label><input type="file" id="fileExcel" accept=".xlsx,.xls" onchange="loadExcel(event)"></div>
+
+<div class="card"><h3>2. Pegawai Yang Ditugaskan</h3><p class="small">Ketik NIP / Nama, klik yang muncul. Urutan di surat otomatis urut jabatan: Kepala Badan → Sekretaris → Kabid → Kasubbag/Kasubbid → dst</p><div id="listPegawai"></div><button class="btn-blue" onclick="tambahPegawai()">+ Tambah Pegawai</button></div>
+
 <div class="card"><h3>3. Isi Surat</h3>
 <label>Nomor Surat</label><input id="noSurat" value="800.1.11.1/ /BKD">
-<div class="row"><div><label>Tanggal Surat</label><input type="date" id="tglSurat" value="2026-12-06"></div><div><label>Tempat Tujuan</label><input id="tempat" value="Palangka Raya"></div></div>
-<label>Dasar</label><textarea id="dasar" rows="3">1. Peraturan Gubernur Kalimantan Tengah Nomor ...
-2. ...</textarea>
-<label>Untuk / Maksud Tugas</label><textarea id="untuk" rows="2">Mengikuti kegiatan ...</textarea>
-<div class="row"><div><label>Tanggal Mulai</label><input type="date" id="tglMulai" value="2026-12-08"></div><div><label>Tanggal Selesai</label><input type="date" id="tglSelesai" value="2026-12-10"></div></div>
-<label>Penandatangan - Nama</label><input id="ttdNama" value="NORYADI, S.E., M.Si">
-<div class="row"><div><label>NIP Penandatangan</label><input id="ttdNip" value="197301271998031002"></div><div><label>Pangkat / Gol</label><input id="ttdGol" value="Pembina Tingkat I / IV/b"></div></div>
-<label>Jabatan Penandatangan</label><input id="ttdJab" value="Kepala Badan Kepegawaian Daerah">
-<br><br><button class="btn-green" onclick="buatSurat()">👁️ LIHAT & CETAK SURAT →</button>
-<p style="text-align:center;font-size:12px;color:#64748b">Preview di bawah = hasil cetak persis.</p></div>
+<div class="row"><div><label>Tanggal Surat</label><input type="date" id="tglSurat" value="2026-12-05"></div><div><label>Tempat Tujuan</label><input id="tujuan" value="Palangka Raya"></div></div>
+<label>Dasar</label><textarea id="dasar" rows="2">1. Peraturan Gubernur Kalimantan Tengah Nomor ...
+</textarea>
+<label>Untuk / Maksud Tugas</label><textarea id="maksud" rows="2">Mengikuti kegiatan ...</textarea>
+<div class="row"><div><label>Tanggal Mulai</label><input type="date" id="tglMulai" value="2026-12-10"></div><div><label>Tanggal Selesai</label><input type="date" id="tglSelesai" value="2026-12-10"></div></div>
+<div class="row"><div><label>Penandatangan - Nama</label><input id="namaTtd" value="NORYADI, S.E., M.Si"></div><div><label>NIP Penandatangan</label><input id="nipTtd" value="197301271998031002"></div></div>
+<div class="row"><div><label>Pangkat / Gol</label><input id="golTtd" value="Pembina Tingkat I (IV/b)"></div><div><label>Jabatan Penandatangan</label><input id="jabTtd" value="Kepala Badan Kepegawaian Daerah"></div></div>
+<button class="btn-green" onclick="buat()">👁️ LIHAT & CETAK SURAT →</button>
+<p class="small" style="text-align:center">Preview di bawah = hasil cetak persis.</p>
 </div>
+</div>
+
 <div class="card" id="hasil" style="display:none"></div>
 </div>
+
 <script>
-window.onerror=function(m){var e=document.getElementById('err');e.style.display='block';e.innerText='ERROR JS: '+m;};
-var DB=[];
-function fmtTgl(v){if(!v)return '-';var d=new Date(v);if(isNaN(d))return v;var b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return d.getDate()+' '+b[d.getMonth()]+' '+d.getFullYear();}
-function cariNIP(q){q=(q||'').toString().toLowerCase();if(q.length<3)return[];return DB.filter(function(p){return (String(p.NIP||'').toLowerCase().indexOf(q)>-1)||(String(p.NAMA||'').toLowerCase().indexOf(q)>-1);}).slice(0,10);}
-// URUTAN JABATAN
-function rankJab(j){j=(j||'').toLowerCase();if(j.indexOf('kepala badan')>-1||j.indexOf('kepala dinas')>-1)return 1;if(j.indexOf('sekretaris')>-1)return 2;if(j.indexOf('kepala bidang')>-1)return 3;if(j.indexOf('kepala sub')>-1||j.indexOf('kasub')>-1)return 4;return 5;}
-function skorGol(g){g=(g||'').toUpperCase();var m=g.match(/(IV|III|II|I)\s*\/\s*([A-E])/);if(!m)return 0;var rom={I:1,II:2,III:3,IV:4}[m[1]];var hur={'A':1,'B':2,'C':3,'D':4,'E':5}[m[2]];return rom*10+hur;}
-function tambahPeg(nip,nama){var id='p'+Date.now()+Math.floor(Math.random()*999);var d=document.createElement('div');d.className='peg';d.id=id;d.innerHTML='<div class="row"><div><label>NIP</label><input class="nip" value="'+(nip||'')+'" placeholder="Ketik NIP / Nama..."><div class="sug" style="display:none"></div></div><div><label>NAMA LENGKAP</label><input class="nama" value="'+(nama||'')+'" placeholder="Nama otomatis"></div></div><div class="row"><div><label>JABATAN</label><input class="jab" placeholder="Otomatis"></div><div><label>PANGKAT / GOL</label><input class="gol" placeholder="Otomatis"></div></div><button class="btn-red" style="margin-top:10px" onclick="document.getElementById(\''+id+'\').remove()">🗑️ Hapus Pegawai Ini</button>';document.getElementById('listPeg').appendChild(d);var inp=d.querySelector('.nip');var sug=d.querySelector('.sug');inp.addEventListener('input',function(){var hasil=cariNIP(inp.value);if(!hasil.length){sug.style.display='none';return;}sug.innerHTML=hasil.map(function(p){return '<div data-nip="'+p.NIP+'" data-nama="'+p.NAMA+'" data-jab="'+(p.JABATAN||'')+'" data-gol="'+(p.GOLRU||'')+'"><b>'+p.NIP+'</b> - '+p.NAMA+'</div>';}).join('');sug.style.display='block';sug.querySelectorAll('div').forEach(function(el){el.onclick=function(){d.querySelector('.nip').value=el.getAttribute('data-nip');d.querySelector('.nama').value=el.getAttribute('data-nama');d.querySelector('.jab').value=el.getAttribute('data-jab');d.querySelector('.gol').value=el.getAttribute('data-gol');sug.style.display='none';};});});}
-tambahPeg();tambahPeg();
-document.getElementById('fileExcel').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;document.getElementById('dbInfo').innerText='⏳ Lagi baca: '+f.name+' ...';var r=new FileReader();r.onload=function(ev){try{var wb=XLSX.read(ev.target.result,{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];DB=XLSX.utils.sheet_to_json(ws,{defval:''});document.getElementById('dbInfo').innerText='✅ Database ke-load: '+DB.length+' pegawai - Siap dipake!';}catch(err){document.getElementById('dbInfo').innerText='❌ GAGAL: '+err.message;}};r.readAsArrayBuffer(f);});
-function buatSurat(){var pegs=[];document.querySelectorAll('.peg').forEach(function(el){var nip=el.querySelector('.nip').value;if(nip)pegs.push({nip:nip,nama:el.querySelector('.nama').value,jab:el.querySelector('.jab').value,gol:el.querySelector('.gol').value});});if(!pegs.length){alert('Isi dulu minimal 1 pegawai!');return;}
-// SORT: jabatan dulu, baru pangkat
-pegs.sort(function(a,b){var ra=rankJab(a.jab),rb=rankJab(b.jab);if(ra!==rb)return ra-rb;return skorGol(b.gol)-skorGol(a.gol);});
-var listHtml=pegs.map(function(p,i){return '<tr><td style="width:28px">'+(i+1)+'.</td><td style="width:160px">Nama</td><td style="width:12px">:</td><td><b>'+p.nama+'</b></td></tr><tr><td></td><td>NIP</td><td>:</td><td>'+p.nip+'</td></tr><tr><td></td><td>Pangkat / Golongan Ruang</td><td>:</td><td>'+p.gol+'</td></tr><tr><td></td><td>Jabatan</td><td>:</td><td>'+p.jab+'</td></tr><tr><td colspan="4" style="height:8px"></td></tr>';}).join('');
-var h=document.getElementById('hasil');h.style.display='block';h.innerHTML='<div class="surat"><div class="kop"><div style="font-size:14pt;font-weight:bold">PEMERINTAH PROVINSI KALIMANTAN TENGAH</div><div style="font-size:16pt;font-weight:bold">BADAN KEPEGAWAIAN DAERAH</div><div style="font-size:10pt">Jalan ... Palangka Raya 73111 &nbsp; Telp ... &nbsp; Email ...</div></div><div class="judul"><b><u>SURAT TUGAS</u></b><br>Nomor : '+document.getElementById('noSurat').value+'</div><table><tr><td style="width:80px">Dasar</td><td style="width:12px">:</td><td>'+document.getElementById('dasar').value.replace(/\\n/g,'<br>')+'</td></tr></table><br><div style="text-align:center"><b>MEMERINTAHKAN :</b></div><br><table><tr><td style="width:80px">Kepada</td><td style="width:12px">:</td><td><table>'+listHtml+'</table></td></tr><tr><td>Untuk</td><td>:</td><td>'+document.getElementById('untuk').value+'</td></tr></table><p>Untuk melaksanakan tugas tersebut pada tanggal '+fmtTgl(document.getElementById('tglMulai').value)+' s.d '+fmtTgl(document.getElementById('tglSelesai').value)+' bertempat di '+document.getElementById('tempat').value+'.</p><p>Demikian Surat Tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p><br><table><tr><td style="width:55%"></td><td>Dikeluarkan di : Palangka Raya<br>Pada tanggal : '+fmtTgl(document.getElementById('tglSurat').value)+'<br><br>'+document.getElementById('ttdJab').value+'<br><br><br><br><b><u>'+document.getElementById('ttdNama').value+'</u></b><br>'+document.getElementById('ttdGol').value+'<br>NIP. '+document.getElementById('ttdNip').value+'</td></tr></table></div><br><div class="no-print" style="text-align:center"><button class="btn-blue" onclick="window.print()" style="padding:14px 28px;font-size:16px">🖨️ CETAK / SAVE PDF</button><p style="font-size:12px;color:#64748b">Urutan sudah otomatis: Kepala Badan → Sekretaris → Kabid → Kasubbag/Kasubbid → Pangkat tertinggi</p></div>';window.scrollTo(0,h.offsetTop);}
+var db=[];
+var listPegawai=[{nip:'',nama:'',jab:'',gol:''}];
+function loadExcel(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){var wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];var rows=XLSX.utils.sheet_to_json(ws,{header:1});db=rows.slice(1).filter(x=>x[0]).map(x=>({nip:String(x[0]||''),nama:String(x[1]||''),jab:String(x[2]||''),gol:String(x[3]||'')}));document.getElementById('statusExcel').textContent='✅ Loaded '+db.length+' pegawai dari Excel.';render();};r.readAsArrayBuffer(f);}
+function render(){var el=document.getElementById('listPegawai');el.innerHTML=listPegawai.map((p,i)=>'<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px"><label>NIP</label><input list="dbList" value="'+p.nip+'" placeholder="Ketik NIP / Nama..." oninput="pilihPegawai('+i+',this.value)"><label>NAMA LENGKAP</label><input value="'+p.nama+'" placeholder="Nama otomatis" oninput="listPegawai['+i+'].nama=this.value"><label>JABATAN</label><input value="'+p.jab+'" placeholder="Otomatis" oninput="listPegawai['+i+'].jab=this.value"><label>PANGKAT / GOL</label><input value="'+p.gol+'" placeholder="Otomatis" oninput="listPegawai['+i+'].gol=this.value"><button class="btn-red hapus" onclick="hapusPegawai('+i+')">🗑️ Hapus Pegawai Ini</button></div>').join('')+'<datalist id="dbList">'+db.map(d=>'<option value="'+d.nip+' - '+d.nama+'">').join('')+'</datalist>';}
+function pilihPegawai(i,v){var nip=v.split(' - ')[0].trim();var f=db.find(d=>d.nip===nip);if(f){listPegawai[i]=f;render();}}
+function tambahPegawai(){listPegawai.push({nip:'',nama:'',jab:'',gol:''});render();}
+function hapusPegawai(i){listPegawai.splice(i,1);if(!listPegawai.length)listPegawai.push({nip:'',nama:'',jab:'',gol:''});render();}
+function fmtTgl(v){if(!v)return '-';var d=new Date(v);var b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return d.getDate()+' '+b[d.getMonth()]+' '+d.getFullYear();}
+function buat(){
+var isi=listPegawai.filter(p=>p.nama).map((p,i)=>'<tr><td style="width:28px">'+(i+1)+'.</td><td><b>'+p.nama+'</b><br>NIP. '+p.nip+'<br>'+p.gol+'<br>'+p.jab+'</td></tr>').join('');
+var h=document.getElementById('hasil');h.style.display='block';
+h.innerHTML='<div class="surat"><div class="kop"><img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Lambang_Provinsi_Kalimantan_Selatan.png" onerror="this.style.display=\'none\'"><div class="kop-text"><div style="font-size:11pt">PEMERINTAH PROVINSI KALIMANTAN TENGAH</div><div style="font-size:14pt;font-weight:bold">BADAN KEPEGAWAIAN DAERAH</div><div style="font-size:9pt">Jalan ... Telp (0536) ... • Palangka Raya</div></div></div><div style="text-align:center;margin:16px 0"><b><u>SURAT TUGAS</u></b><br>Nomor : '+document.getElementById('noSurat').value+'</div><p>Yang bertanda tangan di bawah ini :</p><table><tr><td style="width:165px">Nama</td><td style="width:12px">:</td><td><b>'+document.getElementById('namaTtd').value+'</b></td></tr><tr><td>NIP</td><td>:</td><td>'+document.getElementById('nipTtd').value+'</td></tr><tr><td>Pangkat/Gol</td><td>:</td><td>'+document.getElementById('golTtd').value+'</td></tr><tr><td>Jabatan</td><td>:</td><td>'+document.getElementById('jabTtd').value+'</td></tr></table><p>Menugaskan kepada :</p><table>'+isi+'</table><p style="text-align:justify">Dasar : '+document.getElementById('dasar').value.replace(/\n/g,'<br>')+'</p><p style="text-align:justify">Untuk : '+document.getElementById('maksud').value+' di '+document.getElementById('tujuan').value+', pada tanggal '+fmtTgl(document.getElementById('tglMulai').value)+' s.d '+fmtTgl(document.getElementById('tglSelesai').value)+'.</p><p style="text-align:justify">Demikian Surat Tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p><table style="margin-top:18px"><tr><td style="width:50%"></td><td>Palangka Raya, '+fmtTgl(document.getElementById('tglSurat').value)+'<br>'+document.getElementById('jabTtd').value+',<br><br><br><br><b><u>'+document.getElementById('namaTtd').value+'</u></b><br>'+document.getElementById('golTtd').value+'<br>NIP. '+document.getElementById('nipTtd').value+'</td></tr></table></div><br><div class="no-print" style="text-align:center"><button class="btn-blue" onclick="window.print()" style="padding:14px 28px;font-size:16px">🖨️ CETAK F4 / SAVE PDF</button></div>';
+window.scrollTo(0,h.offsetTop);}
+render();
 </script></body></html>
