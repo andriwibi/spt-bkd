@@ -25,18 +25,17 @@ button{padding:10px 14px;border:0;border-radius:10px;font-weight:800;cursor:poin
 .kop{display:flex;align-items:center;gap:12px;border-bottom:3px double #000;padding-bottom:6px;text-align:center;justify-content:center}
 .kop img{width:64px;height:74px;object-fit:contain}
 .kop-text{flex:1}
-/* TABEL SPT - SAMA KAYAK CONTOH */
-.surat table.spt{width:100%;border-collapse:collapse;border:1px solid #000}
-.surat table.spt td{border:1px solid #000;padding:5px 7px;vertical-align:top}
-.surat table.spt td.lbl{width:90px;font-weight:normal}
-.surat table.spt td.isi{font-weight:normal}
+/* TABEL SPT - TANPA GARIS */
+.surat table.spt{width:100%;border-collapse:collapse;border:0}
+.surat table.spt td{border:0;padding:5px 7px;vertical-align:top}
+.surat table.spt td.lbl{width:90px}
 .surat table.dalam{width:100%;border-collapse:collapse}
 .surat table.dalam td{border:0;padding:1px 2px}
 @media print{@page{size:215mm 330mm;margin:0}body{background:#fff;padding:0}.no-print{display:none!important}.card{box-shadow:none;border:0;padding:0}.wrap{max-width:none}.surat{margin:0}}
 @media(max-width:600px){.row{flex-direction:column}.surat{width:100%;padding:14px;font-size:10.5pt}}
 </style></head>
 <body><div class="wrap"><div class="no-print">
-<div class="header"><h1>📄 SURAT PERINTAH TUGAS - BKD KALSEL</h1><p>Format Kotak • Sama kayak contoh • Otomatis dari Excel</p><div class="status" id="statusExcel">📁 Belum ada Excel. Upload TES1.xlsx dulu ya ngab.</div></div>
+<div class="header"><h1>📄 SURAT PERINTAH TUGAS - BKD KALSEL</h1><p>Format Tanpa Garis • Sama kayak contoh • Otomatis dari Excel</p><div class="status" id="statusExcel">📁 Belum ada Excel. Upload TES1.xlsx dulu ya ngab.</div></div>
 <div class="card"><h3>1. Database Pegawai</h3><label>File Excel (TES1.xlsx)</label><input type="file" id="fileExcel" accept=".xlsx,.xls" onchange="loadExcel(event)"></div>
 <div class="card"><h3>2. Pegawai Yang Ditugaskan</h3><p class="small">Ketik NIP / Nama, klik yang muncul.</p><div id="listPegawai"></div><button class="btn-blue" onclick="tambahPegawai()">+ Tambah Pegawai</button></div>
 <div class="card"><h3>3. Isi Surat</h3>
